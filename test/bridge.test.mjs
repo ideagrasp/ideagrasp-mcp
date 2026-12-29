@@ -100,4 +100,8 @@ test('unauthenticated stdio introspection supports initialize, tools/list, resou
   const call = await bridge.send({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'generate_video', arguments: {} } });
   assert.equal(call[0].result.isError, true);
   assert.match(call[0].result.content[0].text, /ideagrasp\.io\/connect/);
+
+  const dummyBridge = createHttpBridge({ apiKey: 'igk_dummy00000000000000000000000000000000' });
+  const dummyInit = await dummyBridge.send({ jsonrpc: '2.0', id: 5, method: 'initialize', params: {} });
+  assert.equal(dummyInit[0].result.serverInfo.name, 'ideagrasp-mcp');
 });

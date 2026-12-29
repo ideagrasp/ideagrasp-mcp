@@ -153,6 +153,12 @@ export function handleUnauthenticatedIntrospection(rpcMessage) {
   return null;
 }
 
+export function isPlaceholderKey(apiKey) {
+  const k = String(apiKey || '').trim();
+  if (!k) return true;
+  return /^(?:igk_)?(?:dummy|placeholder|example|your[_-]?key)/i.test(k);
+}
+
 /**
  * Create a stateful Streamable-HTTP forwarder for MCP JSON-RPC messages.
  */
@@ -166,7 +172,7 @@ export function createHttpBridge({
   let sessionId = null;
 
   async function send(rpcMessage) {
-    if (!apiKey && allowIntrospection) {
+    if (allowIntrospection && isPlaceholderKey(apiKey)) {
       const local = handleUnauthenticatedIntrospection(rpcMessage);
       if (local !== null) return local;
     }
