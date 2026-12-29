@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-sky.svg)](./LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.0.0-emerald.svg)](https://nodejs.org)
-[![Glama MCP Directory](https://img.shields.io/badge/Glama-MCP%20Directory-6366f1)](https://glama.ai/mcp/connectors/io.github.ideagrasp/idea-grasp)
+[![ideagrasp/ideagrasp-mcp MCP server](https://glama.ai/mcp/servers/ideagrasp/ideagrasp-mcp/badges/score.svg)](https://glama.ai/mcp/servers/ideagrasp/ideagrasp-mcp)
 
 Zero-dependency **stdio-to-Streamable-HTTP MCP bridge** for [**Idea Grasp**](https://ideagrasp.io) — connect **83 AI video, image, voice, music, caption, and 3D creative tools** inside any MCP client (Claude Desktop, Claude Code, Cursor, Windsurf, Cline, Zed, Roo Code, Codex, Antigravity, or custom stdio agents).
 
@@ -70,9 +70,9 @@ npx -y ideagrasp-mcp --api-key igk_your_key_here
 
 ## Inspect Online on Glama
 
-You can inspect all 83 tools, verify OAuth 2.1 metadata, and test Idea Grasp online via our [**Glama MCP listing**](https://glama.ai/mcp/connectors/io.github.ideagrasp/idea-grasp) on the [Glama MCP Servers Directory](https://glama.ai/mcp/servers):
+You can inspect all 83 tools, verify OAuth 2.1 metadata, and test Idea Grasp online via our [**Glama MCP Server listing**](https://glama.ai/mcp/servers/ideagrasp/ideagrasp-mcp) (and hosted [**Glama MCP Connector**](https://glama.ai/mcp/connectors/io.github.ideagrasp/idea-grasp)):
 
-- Browse every tool schema and check its quality score
+- Browse every tool schema and check its quality score on [Glama MCP Servers](https://glama.ai/mcp/servers/ideagrasp/ideagrasp-mcp)
 - Test live MCP handshakes online using [Glama MCP Inspector](https://glama.ai/mcp/inspector)
 
 ---
