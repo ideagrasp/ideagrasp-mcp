@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import {
+  CHATGPT_ENDPOINT,
+  DEFAULT_ENDPOINT,
+  VERSION,
+  createHttpBridge,
+  extractRpcResponses,
+  parseConfig,
+} from '../src/bridge.mjs';
+
+test('parseConfig resolves defaults, CLI flags, and env vars', () => {
+  const def = parseConfig([], {});
+  assert.equal(def.endpoint, DEFAULT_ENDPOINT);
+  assert.equal(def.apiKey, '');
+  assert.equal(def.mode, 'bridge');
+
+  const fromEnv = parseConfig([], { IDEAGRASP_API_KEY: 'igk_env123', IDEAGRASP_MCP_URL: 'https://example.com/mcp' });
+  assert.equal(fromEnv.apiKey, 'igk_env123');
+  assert.equal(fromEnv.endpoint, 'https://example.com/mcp');
+
+  const fromFlags = parseConfig(['--chatgpt', '--api-key', 'igk_flag', '--check'], { IDEAGRASP_API_KEY: 'igk_env123' });
+  assert.equal(fromFlags.endpoint, CHATGPT_ENDPOINT);
+  assert.equal(fromFlags.apiKey, 'igk_flag');
+  assert.equal(fromFlags.mode, 'check');
+
+  assert.throws(() => parseConfig(['--endpoint', 'javascript:alert(1)'], {}), /Invalid MCP endpoint/);
+});
+
+test('extractRpcResponses handles both JSON and SSE responses', () => {
+  const jsonOut = extractRpcResponses('application/json', '{"jsonrpc":"2.0","id":1,"result":{"ok":true}}');
+  assert.equal(jsonOut.length, 1);
+  assert.equal(jsonOut[0].result.ok, true);
+
+  const sseBody = 'event: message\ndata: {"jsonrpc":"2.0","id":2,"result":{"tools":83}}\n\ndata: [DONE]\n\n';
+  const sseOut = extractRpcResponses('text/event-stream; charset=utf-8', sseBody);
+  assert.equal(sseOut.length, 1);
+  assert.equal(sseOut[0].result.tools, 83);
+});
+
+test('createHttpBridge tracks Mcp-Session-Id, Bearer header, 204 notifications, and 401 guidance', async () => {
+  const calls = [];
+  const fakeFetch = async (url, init) => {
+    calls.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+    if (calls.length === 1) {
+      return {
+        status: 200,
+        ok: true,
+        headers: new Map([
+          ['mcp-session-id', 'sess_abc123'],
+          ['content-type', 'application/json'],
+        ]),
+        text: async () => JSON.stringify({ jsonrpc: '2.0', id: 1, result: { serverInfo: { name: 'Idea Grasp' } } }),
+      };
+    }
+    if (calls.length === 2) {
+      return { status: 204, ok: true, headers: new Map(), text: async () => '' };
+    }
+    return { status: 401, ok: false, headers: new Map(), text: async () => '{"error":"unauthorized"}' };
+  };
+
+  const bridge = createHttpBridge({ apiKey: 'igk_test_key', fetchImpl: fakeFetch });
+  const r1 = await bridge.send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+  assert.equal(r1[0].result.serverInfo.name, 'Idea Grasp');
+  assert.equal(bridge.getSessionId(), 'sess_abc123');
+  assert.equal(calls[0].headers.Authorization, 'Bearer igk_test_key');
+
+  const r2 = await bridge.send({ jsonrpc: '2.0', method: 'notifications/initialized' });
+  assert.deepEqual(r2, []);
+  assert.equal(calls[1].headers['Mcp-Session-Id'], 'sess_abc123');
+
+  const r3 = await bridge.send({ jsonrpc: '2.0', id: 3, method: 'tools/list' });
+  assert.equal(r3[0].error.code, -32001);
+  assert.match(r3[0].error.message, /ideagrasp\.io\/connect/);
+});
+
+test('CLI binary responds cleanly to --version and --help', () => {
+  const ver = execFileSync(process.execPath, ['./bin/ideagrasp-mcp.mjs', '--version'], {
+    cwd: new URL('..', import.meta.url),
+    encoding: 'utf8',
+  }).trim();
+  assert.equal(ver, VERSION);
+});

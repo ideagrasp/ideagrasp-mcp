@@ -1,0 +1,53 @@
+{
+  "name": "ideagrasp-mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency stdio-to-Streamable-HTTP MCP bridge for Idea Grasp — 83 AI video, image, voice, music & 3D creative tools inside Claude, Cursor, Windsurf, Cline, Zed & Codex.",
+  "mcpName": "io.github.ideagrasp/idea-grasp",
+  "type": "module",
+  "bin": {
+    "ideagrasp-mcp": "./bin/ideagrasp-mcp.mjs"
+  },
+  "main": "./src/bridge.mjs",
+  "exports": {
+    ".": "./src/bridge.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node ./bin/ideagrasp-mcp.mjs",
+    "test": "node --test ./test/bridge.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "claude",
+    "claude-code",
+    "cursor",
+    "chatgpt",
+    "ai-video",
+    "ai-image",
+    "kling",
+    "seedance",
+    "veo",
+    "elevenlabs",
+    "ideagrasp"
+  ],
+  "author": "Hua Sun <support@ideagrasp.io> (https://ideagrasp.io)",
+  "license": "MIT",
+  "homepage": "https://ideagrasp.io/connect",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ideagrasp/ideagrasp-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ideagrasp/ideagrasp-mcp/issues"
+  }
+}
