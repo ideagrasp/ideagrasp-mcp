@@ -5,7 +5,7 @@
   "mcpName": "io.github.ideagrasp/idea-grasp",
   "type": "module",
   "bin": {
-    "ideagrasp-mcp": "./bin/ideagrasp-mcp.mjs"
+    "ideagrasp-mcp": "bin/ideagrasp-mcp.mjs"
   },
   "main": "./src/bridge.mjs",
   "exports": {
@@ -45,7 +45,7 @@
   "homepage": "https://ideagrasp.io/connect",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ideagrasp/ideagrasp-mcp.git"
+    "url": "git+https://github.com/ideagrasp/ideagrasp-mcp.git"
   },
   "bugs": {
     "url": "https://github.com/ideagrasp/ideagrasp-mcp/issues"

@@ -30,7 +30,7 @@ Get your free API key (up to 100 free starter credits, $0/mo):
 }
 
 async function runCheck(config) {
-  const bridge = createHttpBridge(config);
+  const bridge = createHttpBridge({ ...config, allowIntrospection: false });
   const res = await bridge.send({
     jsonrpc: '2.0',
     id: 1,

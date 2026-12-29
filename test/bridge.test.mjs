@@ -82,3 +82,22 @@ test('CLI binary responds cleanly to --version and --help', () => {
   }).trim();
   assert.equal(ver, VERSION);
 });
+
+test('unauthenticated stdio introspection supports initialize, tools/list, resources/list, prompts/list, and tools/call guidance', async () => {
+  const bridge = createHttpBridge({ apiKey: '' });
+  const init = await bridge.send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } });
+  assert.equal(init[0].result.serverInfo.name, 'ideagrasp-mcp');
+
+  const notif = await bridge.send({ jsonrpc: '2.0', method: 'notifications/initialized' });
+  assert.deepEqual(notif, []);
+
+  const list = await bridge.send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+  assert.ok(Array.isArray(list[0].result.tools) && list[0].result.tools.length >= 50);
+
+  const resList = await bridge.send({ jsonrpc: '2.0', id: 3, method: 'resources/list' });
+  assert.deepEqual(resList[0].result.resources, []);
+
+  const call = await bridge.send({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'generate_video', arguments: {} } });
+  assert.equal(call[0].result.isError, true);
+  assert.match(call[0].result.content[0].text, /ideagrasp\.io\/connect/);
+});

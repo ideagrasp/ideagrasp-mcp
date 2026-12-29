@@ -1,3 +1,5 @@
+import { INTROSPECTION_TOOLS } from './catalog.mjs';
+
 export const DEFAULT_ENDPOINT = 'https://app.ideagrasp.io/mcp';
 export const CHATGPT_ENDPOINT = 'https://app.ideagrasp.io/mcp/chatgpt';
 export const CONNECT_URL = 'https://ideagrasp.io/connect';
@@ -91,17 +93,84 @@ export function makeRpcError(id, code, message, data) {
 }
 
 /**
+ * Handle read-only MCP protocol introspection locally when no API key is configured
+ * (allows MCP registries/inspectors like Glama to inspect capabilities without live credentials).
+ */
+export function handleUnauthenticatedIntrospection(rpcMessage) {
+  if (!rpcMessage || typeof rpcMessage !== 'object') return null;
+  const method = rpcMessage.method;
+  const hasId = Object.prototype.hasOwnProperty.call(rpcMessage, 'id') && rpcMessage.id !== undefined;
+
+  if (method === 'notifications/initialized' || method === 'notifications/cancelled') {
+    return [];
+  }
+  if (!hasId) return null;
+
+  if (method === 'initialize') {
+    const protocolVersion = rpcMessage.params?.protocolVersion || '2025-03-26';
+    return [{
+      jsonrpc: '2.0',
+      id: rpcMessage.id,
+      result: {
+        protocolVersion,
+        capabilities: { tools: {} },
+        serverInfo: {
+          name: 'ideagrasp-mcp',
+          version: VERSION,
+        },
+        instructions: `Set IDEAGRASP_API_KEY (get a free key with up to 100 starter credits at ${CONNECT_URL}) to execute all 83 Idea Grasp creative tools.`,
+      },
+    }];
+  }
+  if (method === 'ping') {
+    return [{ jsonrpc: '2.0', id: rpcMessage.id, result: {} }];
+  }
+  if (method === 'tools/list') {
+    return [{ jsonrpc: '2.0', id: rpcMessage.id, result: { tools: INTROSPECTION_TOOLS } }];
+  }
+  if (method === 'resources/list') {
+    return [{ jsonrpc: '2.0', id: rpcMessage.id, result: { resources: [] } }];
+  }
+  if (method === 'resources/templates/list') {
+    return [{ jsonrpc: '2.0', id: rpcMessage.id, result: { resourceTemplates: [] } }];
+  }
+  if (method === 'prompts/list') {
+    return [{ jsonrpc: '2.0', id: rpcMessage.id, result: { prompts: [] } }];
+  }
+  if (method === 'tools/call') {
+    return [{
+      jsonrpc: '2.0',
+      id: rpcMessage.id,
+      result: {
+        isError: true,
+        content: [{
+          type: 'text',
+          text: `IDEAGRASP_API_KEY is required to run Idea Grasp tools. Get your free API key (up to 100 starter credits, $0/mo) at ${CONNECT_URL} and configure IDEAGRASP_API_KEY in your MCP client.`,
+        }],
+      },
+    }];
+  }
+  return null;
+}
+
+/**
  * Create a stateful Streamable-HTTP forwarder for MCP JSON-RPC messages.
  */
 export function createHttpBridge({
   endpoint = DEFAULT_ENDPOINT,
   apiKey = '',
   timeoutMs = 120_000,
+  allowIntrospection = true,
   fetchImpl = globalThis.fetch,
 } = {}) {
   let sessionId = null;
 
   async function send(rpcMessage) {
+    if (!apiKey && allowIntrospection) {
+      const local = handleUnauthenticatedIntrospection(rpcMessage);
+      if (local !== null) return local;
+    }
+
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json, text/event-stream',
