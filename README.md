@@ -1,7 +1,9 @@
 # ideagrasp-mcp
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-sky.svg)](./LICENSE)
-[![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.0.0-emerald.svg)](https://nodejs.org)
+[![npm](https://img.shields.io/npm/v/ideagrasp-mcp?color=cb3837&logo=npm)](https://www.npmjs.com/package/ideagrasp-mcp)
+[![PyPI](https://img.shields.io/pypi/v/ideagrasp-mcp?color=3775a9&logo=pypi)](https://pypi.org/project/ideagrasp-mcp/)
+[![Docker Hub](https://img.shields.io/badge/docker-ideagrasp%2Fideagrasp--mcp-2496ed?logo=docker)](https://hub.docker.com/r/ideagrasp/ideagrasp-mcp)
 [![ideagrasp/ideagrasp-mcp MCP server](https://glama.ai/mcp/servers/ideagrasp/ideagrasp-mcp/badges/score.svg)](https://glama.ai/mcp/servers/ideagrasp/ideagrasp-mcp)
 
 Zero-dependency **stdio-to-Streamable-HTTP MCP bridge** for [**Idea Grasp**](https://ideagrasp.io) — connect **83 AI video, image, voice, music, caption, and 3D creative tools** inside any MCP client (Claude Desktop, Claude Code, Cursor, Windsurf, Cline, Zed, Roo Code, Codex, Antigravity, or custom stdio agents).
@@ -52,6 +54,17 @@ Or pass the key directly as a CLI flag:
 npx -y ideagrasp-mcp --api-key igk_your_key_here
 ```
 
+### Alternative Installers (PyPI & Docker Hub)
+- **Python (`uvx` / `pip`, zero dependencies):**
+  ```bash
+  IDEAGRASP_API_KEY=igk_your_key uvx ideagrasp-mcp --check
+  ```
+- **Docker Hub (`ideagrasp/ideagrasp-mcp`):**
+  ```bash
+  docker run -i --rm -e IDEAGRASP_API_KEY=igk_your_key ideagrasp/ideagrasp-mcp
+  ```
+- **Autonomous AI Agent Setup (Cline / Roo Code):** see [`llms-install.md`](./llms-install.md).
+
 ---
 
 ## CLI Options & Environment Variables
@@ -83,6 +96,9 @@ You can inspect all 83 tools, verify OAuth 2.1 metadata, and test Idea Grasp onl
 - **Setup & Host Guides:** https://ideagrasp.io/connect
 - **Prompt Examples & Real Costs:** https://ideagrasp.io/examples
 - **Pay-As-You-Go Pricing:** https://ideagrasp.io/pricing
+- **npm Package:** https://www.npmjs.com/package/ideagrasp-mcp
+- **PyPI Package:** https://pypi.org/project/ideagrasp-mcp/
+- **Docker Hub Image:** https://hub.docker.com/r/ideagrasp/ideagrasp-mcp
 - **Open-Source Plugin & 30 Thin Skills:** https://github.com/ideagrasp/idea-grasp-marketplace
 - **Official MCP Registry ID:** `io.github.ideagrasp/idea-grasp`
 
