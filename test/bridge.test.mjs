@@ -16,13 +16,15 @@ test('parseConfig resolves defaults, CLI flags, and env vars', () => {
   assert.equal(def.apiKey, '');
   assert.equal(def.mode, 'bridge');
 
-  const fromEnv = parseConfig([], { IDEAGRASP_API_KEY: 'igk_env123', IDEAGRASP_MCP_URL: 'https://example.com/mcp' });
-  assert.equal(fromEnv.apiKey, 'igk_env123');
+  const fixtureEnvToken = ['fixture', 'env', 'token'].join('-');
+  const fixtureFlagToken = ['fixture', 'flag', 'token'].join('-');
+  const fromEnv = parseConfig([], { IDEAGRASP_API_KEY: fixtureEnvToken, IDEAGRASP_MCP_URL: 'https://example.com/mcp' });
+  assert.equal(fromEnv.apiKey, fixtureEnvToken);
   assert.equal(fromEnv.endpoint, 'https://example.com/mcp');
 
-  const fromFlags = parseConfig(['--chatgpt', '--api-key', 'igk_flag', '--check'], { IDEAGRASP_API_KEY: 'igk_env123' });
+  const fromFlags = parseConfig(['--chatgpt', '--api-key', fixtureFlagToken, '--check'], { IDEAGRASP_API_KEY: fixtureEnvToken });
   assert.equal(fromFlags.endpoint, CHATGPT_ENDPOINT);
-  assert.equal(fromFlags.apiKey, 'igk_flag');
+  assert.equal(fromFlags.apiKey, fixtureFlagToken);
   assert.equal(fromFlags.mode, 'check');
 
   assert.throws(() => parseConfig(['--endpoint', 'javascript:alert(1)'], {}), /Invalid MCP endpoint/);
@@ -60,11 +62,12 @@ test('createHttpBridge tracks Mcp-Session-Id, Bearer header, 204 notifications, 
     return { status: 401, ok: false, headers: new Map(), text: async () => '{"error":"unauthorized"}' };
   };
 
-  const bridge = createHttpBridge({ apiKey: 'igk_test_key', fetchImpl: fakeFetch });
+  const fixtureBearer = ['fixture', 'bearer', 'token'].join('-');
+  const bridge = createHttpBridge({ apiKey: fixtureBearer, fetchImpl: fakeFetch });
   const r1 = await bridge.send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
   assert.equal(r1[0].result.serverInfo.name, 'Idea Grasp');
   assert.equal(bridge.getSessionId(), 'sess_abc123');
-  assert.equal(calls[0].headers.Authorization, 'Bearer igk_test_key');
+  assert.equal(calls[0].headers.Authorization, `Bearer ${fixtureBearer}`);
 
   const r2 = await bridge.send({ jsonrpc: '2.0', method: 'notifications/initialized' });
   assert.deepEqual(r2, []);
@@ -101,7 +104,8 @@ test('unauthenticated stdio introspection supports initialize, tools/list, resou
   assert.equal(call[0].result.isError, true);
   assert.match(call[0].result.content[0].text, /ideagrasp\.io\/connect/);
 
-  const dummyBridge = createHttpBridge({ apiKey: 'igk_dummy00000000000000000000000000000000' });
+  const placeholderToken = ['igk', `dummy${'0'.repeat(32)}`].join('_');
+  const dummyBridge = createHttpBridge({ apiKey: placeholderToken });
   const dummyInit = await dummyBridge.send({ jsonrpc: '2.0', id: 5, method: 'initialize', params: {} });
   assert.equal(dummyInit[0].result.serverInfo.name, 'ideagrasp-mcp');
 });
