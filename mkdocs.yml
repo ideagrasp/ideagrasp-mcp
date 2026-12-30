@@ -1,0 +1,21 @@
+site_name: Idea Grasp MCP Documentation
+site_description: Zero-dependency stdio-to-Streamable-HTTP MCP bridge for Idea Grasp — connect 83 AI video, image, voice, music, caption, and 3D creative tools to Claude, ChatGPT, Cursor, Cline, and Codex.
+site_url: https://ideagrasp-mcp.readthedocs.io/
+repo_url: https://github.com/ideagrasp/ideagrasp-mcp
+repo_name: ideagrasp/ideagrasp-mcp
+copyright: MIT © <a href="https://ideagrasp.io">Idea Grasp</a>
+
+theme:
+  name: material
+  palette:
+    scheme: slate
+    primary: indigo
+    accent: light blue
+  features:
+    - navigation.instant
+    - content.code.copy
+
+nav:
+  - Overview & Quick Start: index.md
+  - Client Setup Guides: clients.md
+  - Models & Pricing: pricing.md
