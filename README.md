@@ -81,6 +81,14 @@ npx -y ideagrasp-mcp --api-key igk_your_key_here
 
 ---
 
+## Workflow Templates (n8n)
+
+Ready-to-import automation workflow calling Idea Grasp MCP directly over HTTPS with a single Bearer Auth node:
+
+- [**Product Photo to Vertical Short Video with Multilingual Voiceover (n8n)**](./examples/n8n/) — turns a seller product photo and short narration script (any language) into a `9:16` vertical product video with optional studio reframing, auto-duration sync, audio mixing, optional burned-in subtitles, and itemized credit tracking.
+
+---
+
 ## Inspect Online on Glama
 
 You can inspect all 83 tools, verify OAuth 2.1 metadata, and test Idea Grasp online via our [**Glama MCP Server listing**](https://glama.ai/mcp/servers/ideagrasp/ideagrasp-mcp) (and hosted [**Glama MCP Connector**](https://glama.ai/mcp/connectors/io.github.ideagrasp/idea-grasp)):
